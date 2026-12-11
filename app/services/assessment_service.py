@@ -18,7 +18,7 @@ class AttemptRepo(BaseRepository):
 assessment_repo = AssessmentRepo()
 attempt_repo = AttemptRepo()
 
-MAX_QUESTIONS = 60
+MAX_QUESTIONS = 100
 MAX_TITLE = 200
 
 
@@ -46,7 +46,7 @@ def _clean_questions(raw):
             points = float(q.get("points", 10))
         except (TypeError, ValueError):
             points = 10.0
-        points = max(0.5, min(20.0, points))
+        points = max(0.01, min(20.0, round(float(points), 4)))
         item = {
             "id": (q.get("id") or f"q{i + 1}").strip()[:40],
             "type": qtype,
