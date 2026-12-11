@@ -64,8 +64,10 @@ def _clean_questions(raw):
             correct = max(0, min(len(options) - 1, correct))
             item["options"] = options[:8]
             item["correct_index"] = correct
+            item["explanation"] = (q.get("explanation") or q.get("explain") or "").strip()[:1000]
         else:
             item["rubric"] = (q.get("rubric") or "").strip()[:500]
+            item["explanation"] = (q.get("explanation") or q.get("explain") or "").strip()[:1000]
         out.append(item)
         if len(out) >= MAX_QUESTIONS:
             break
@@ -114,13 +116,19 @@ def _grade_answers(questions, answers):
             ok = chosen is not None and chosen == correct
             earned = points if ok else 0.0
             auto_score += earned
+            options = q.get("options") or []
             rows.append(
                 {
                     "question_id": qid,
                     "type": "mcq",
+                    "prompt": q.get("prompt") or "",
+                    "options": options,
                     "correct": ok,
                     "chosen": chosen,
                     "correct_index": correct,
+                    "correct_option": options[correct] if 0 <= correct < len(options) else "",
+                    "chosen_option": options[chosen] if chosen is not None and 0 <= chosen < len(options) else "",
+                    "explanation": q.get("explanation") or "",
                     "points": points,
                     "earned": earned,
                 }
@@ -132,10 +140,12 @@ def _grade_answers(questions, answers):
                 {
                     "question_id": qid,
                     "type": "essay",
+                    "prompt": q.get("prompt") or "",
                     "text": text,
                     "points": points,
                     "earned": None,
                     "needs_manual": True,
+                    "explanation": q.get("explanation") or "",
                 }
             )
 
@@ -308,6 +318,7 @@ class AssessmentService:
                 "final_score": attempt["final_score"],
                 "status": attempt["status"],
                 "essay_pending": grading["essay_pending"],
+                "review": grading.get("results") or [],
             }
         }, 201
 
