@@ -43,9 +43,9 @@ def _clean_questions(raw):
         if not prompt:
             continue
         try:
-            points = float(q.get("points", 1))
+            points = float(q.get("points", 10))
         except (TypeError, ValueError):
-            points = 1.0
+            points = 10.0
         points = max(0.5, min(20.0, points))
         item = {
             "id": (q.get("id") or f"q{i + 1}").strip()[:40],
