@@ -34,6 +34,8 @@ COLLECTIONS = {
     "thpt_mock_attempts": "thpt_mock_attempts",
     "tts_history": "tts_history",
     "game_sets": "game_sets",
+    "assessments": "assessments",
+    "assessment_attempts": "assessment_attempts",
 }
 
 
@@ -68,3 +70,7 @@ def create_indexes(db):
     db[COLLECTIONS["tts_history"]].create_index([("user_id", 1), ("created_at", -1)])
     db[COLLECTIONS["game_sets"]].create_index([("user_id", 1), ("updated_at", -1)])
     db[COLLECTIONS["game_sets"]].create_index([("user_id", 1), ("type", 1), ("updated_at", -1)])
+    db[COLLECTIONS["assessments"]].create_index("share_code", unique=True)
+    db[COLLECTIONS["assessments"]].create_index([("created_by", 1), ("updated_at", -1)])
+    db[COLLECTIONS["assessment_attempts"]].create_index([("assessment_id", 1), ("submitted_at", -1)])
+    db[COLLECTIONS["assessment_attempts"]].create_index("share_code")
