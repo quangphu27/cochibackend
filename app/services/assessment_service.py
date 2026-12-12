@@ -1,4 +1,5 @@
-"""Teacher-authored assessments (MCQ + essay) with guest student take via share link."""
+"""Teacher-authored assessments with multi-format questions + share-link take."""
+import json
 import re
 import secrets
 import string
@@ -23,7 +24,11 @@ MAX_QUESTIONS = 100
 MAX_TITLE = 200
 MAX_DESCRIPTION = 20000
 MAX_PROMPT = 5000
-# Legacy embed used before explanation field was stored server-side
+MAX_PASSAGES = 30
+AUTO_TYPES = {"mcq", "true_false", "gap_fill", "ordering"}
+MANUAL_TYPES = {"essay", "speaking"}
+ALL_TYPES = AUTO_TYPES | MANUAL_TYPES
+PASSAGE_KINDS = {"reading", "listening", "advertisement", "dialogue", "other"}
 _REVIEW_MARKER = re.compile(r"\n?⟦REVIEW:(\d+)\|([\s\S]*?)⟧\s*$")
 
 
@@ -48,13 +53,43 @@ def _parse_score_scale(raw):
     return max(1.0, min(100.0, round(scale, 2)))
 
 
+def _norm_text(s):
+    return re.sub(r"\s+", " ", str(s or "").strip().lower())
+
+
+def _clean_passages(raw):
+    out = []
+    for i, p in enumerate(raw or []):
+        if not isinstance(p, dict):
+            continue
+        content = (p.get("content") or "").strip()
+        if not content:
+            continue
+        kind = (p.get("kind") or p.get("type") or "reading").strip().lower()
+        if kind not in PASSAGE_KINDS:
+            kind = "other"
+        item = {
+            "id": (p.get("id") or f"p{i + 1}").strip()[:40],
+            "kind": kind,
+            "title": (p.get("title") or "").strip()[:200],
+            "content": content[:MAX_DESCRIPTION],
+        }
+        audio = (p.get("audio_url") or p.get("audioUrl") or "").strip()
+        if audio:
+            item["audio_url"] = audio[:500]
+        out.append(item)
+        if len(out) >= MAX_PASSAGES:
+            break
+    return out
+
+
 def _clean_questions(raw):
     out = []
     for i, q in enumerate(raw or []):
         if not isinstance(q, dict):
             continue
         qtype = (q.get("type") or "mcq").strip().lower()
-        if qtype not in ("mcq", "essay"):
+        if qtype not in ALL_TYPES:
             continue
         prompt = (q.get("prompt") or q.get("question") or "").strip()
         explanation = (q.get("explanation") or q.get("explain") or "").strip()
@@ -66,9 +101,9 @@ def _clean_questions(raw):
         if not prompt:
             continue
         try:
-            points = float(q.get("points", 10))
+            points = float(q.get("points", 1))
         except (TypeError, ValueError):
-            points = 10.0
+            points = 1.0
         points = max(0.01, min(20.0, round(float(points), 4)))
         item = {
             "id": (q.get("id") or f"q{i + 1}").strip()[:40],
@@ -80,8 +115,14 @@ def _clean_questions(raw):
         section = (q.get("section") or "").strip()
         if section:
             item["section"] = section[:80]
-        if qtype == "mcq":
+        passage_id = (q.get("passage_id") or q.get("passageId") or "").strip()
+        if passage_id:
+            item["passage_id"] = passage_id[:40]
+
+        if qtype in ("mcq", "true_false"):
             options = [str(o).strip()[:300] for o in (q.get("options") or []) if str(o).strip()]
+            if qtype == "true_false" and len(options) < 2:
+                options = ["True", "False"]
             if len(options) < 2:
                 continue
             try:
@@ -93,11 +134,40 @@ def _clean_questions(raw):
                     correct = int(marker.group(1))
                 except (TypeError, ValueError):
                     pass
-            correct = max(0, min(len(options) - 1, correct))
             item["options"] = options[:8]
-            item["correct_index"] = correct
-        else:
+            item["correct_index"] = max(0, min(len(options) - 1, correct))
+
+        elif qtype == "gap_fill":
+            answers = q.get("correct_answers") or q.get("answers") or []
+            if isinstance(answers, str):
+                answers = [answers]
+            cleaned = [_norm_text(a)[:120] for a in answers if _norm_text(a)]
+            if not cleaned:
+                single = _norm_text(q.get("correct_text") or q.get("answer") or "")
+                if single:
+                    cleaned = [single]
+            if not cleaned:
+                continue
+            item["correct_answers"] = cleaned[:10]
+
+        elif qtype == "ordering":
+            options = [str(o).strip()[:500] for o in (q.get("options") or []) if str(o).strip()]
+            if len(options) < 2:
+                continue
+            order = q.get("correct_order") or q.get("correctOrder") or list(range(len(options)))
+            try:
+                order = [int(x) for x in order]
+            except (TypeError, ValueError):
+                order = list(range(len(options)))
+            order = [x for x in order if 0 <= x < len(options)]
+            if len(order) != len(options):
+                order = list(range(len(options)))
+            item["options"] = options[:12]
+            item["correct_order"] = order
+
+        else:  # essay / speaking
             item["rubric"] = (q.get("rubric") or "").strip()[:500]
+
         out.append(item)
         if len(out) >= MAX_QUESTIONS:
             break
@@ -105,14 +175,12 @@ def _clean_questions(raw):
 
 
 def _apply_score_scale(questions, score_scale):
-    """Spread points evenly so totals match score_scale (e.g. 10)."""
     if not score_scale or not questions:
         return questions
     n = len(questions)
     each = round(float(score_scale) / n, 4)
     for q in questions:
         q["points"] = max(0.01, each)
-    # Fix rounding drift on last question
     total = round(sum(q["points"] for q in questions), 4)
     drift = round(float(score_scale) - total, 4)
     if questions and abs(drift) >= 0.0001:
@@ -120,27 +188,29 @@ def _apply_score_scale(questions, score_scale):
     return questions
 
 
+def _is_auto(qtype):
+    return qtype in AUTO_TYPES
+
+
 def _scale_grading(grading, score_scale, questions):
-    """Normalize attempt scores to score_scale based on MCQ correctness ratio."""
     if not score_scale:
         return grading
-    mcq = [q for q in (questions or []) if q.get("type") == "mcq"]
-    if not mcq:
+    auto_qs = [q for q in (questions or []) if _is_auto(q.get("type"))]
+    if not auto_qs:
         return grading
     rows = grading.get("results") or []
-    correct = sum(1 for r in rows if r.get("type") == "mcq" and r.get("correct"))
-    scaled = round((correct / len(mcq)) * float(score_scale), 2)
+    correct = sum(1 for r in rows if _is_auto(r.get("type")) and r.get("correct"))
+    scaled = round((correct / len(auto_qs)) * float(score_scale), 2)
     grading["auto_score"] = scaled
     grading["max_auto_score"] = float(score_scale)
+    manual_pts = sum(float(q.get("points") or 0) for q in (questions or []) if not _is_auto(q.get("type")))
     if not grading.get("essay_pending"):
         grading["max_total"] = float(score_scale)
     else:
-        essay_pts = sum(float(q.get("points") or 0) for q in (questions or []) if q.get("type") == "essay")
-        grading["max_total"] = round(float(score_scale) + essay_pts, 2)
-    # Re-stamp earned on MCQ rows proportionally for display
-    per = round(float(score_scale) / len(mcq), 4)
+        grading["max_total"] = round(float(score_scale) + manual_pts, 2)
+    per = round(float(score_scale) / len(auto_qs), 4)
     for r in rows:
-        if r.get("type") == "mcq":
+        if _is_auto(r.get("type")):
             r["points"] = per
             r["earned"] = per if r.get("correct") else 0.0
     return grading
@@ -157,12 +227,39 @@ def _public_questions(questions):
         }
         if q.get("section"):
             item["section"] = q.get("section")
-        if q.get("type") == "mcq":
+        if q.get("passage_id"):
+            item["passage_id"] = q.get("passage_id")
+        qtype = q.get("type")
+        if qtype in ("mcq", "true_false", "ordering"):
             item["options"] = q.get("options") or []
-        else:
+        if qtype in MANUAL_TYPES:
             item["rubric"] = q.get("rubric") or ""
+        # gap_fill: no correct answers exposed
         pub.append(item)
     return pub
+
+
+def _parse_order_value(value):
+    if isinstance(value, list):
+        try:
+            return [int(x) for x in value]
+        except (TypeError, ValueError):
+            return []
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return []
+        try:
+            parsed = json.loads(text)
+            if isinstance(parsed, list):
+                return [int(x) for x in parsed]
+        except (TypeError, ValueError, json.JSONDecodeError):
+            pass
+        try:
+            return [int(x.strip()) for x in text.split(",") if x.strip() != ""]
+        except (TypeError, ValueError):
+            return []
+    return []
 
 
 def _grade_answers(questions, answers):
@@ -180,7 +277,9 @@ def _grade_answers(questions, answers):
         qid = str(q.get("id"))
         ans = by_id.get(qid) or {}
         points = float(q.get("points") or 1)
-        if q.get("type") == "mcq":
+        qtype = q.get("type")
+
+        if qtype in ("mcq", "true_false"):
             max_auto += points
             try:
                 chosen = int(ans.get("value"))
@@ -194,7 +293,7 @@ def _grade_answers(questions, answers):
             rows.append(
                 {
                     "question_id": qid,
-                    "type": "mcq",
+                    "type": qtype,
                     "prompt": q.get("prompt") or "",
                     "options": options,
                     "correct": ok,
@@ -207,13 +306,58 @@ def _grade_answers(questions, answers):
                     "earned": earned,
                 }
             )
-        else:
+
+        elif qtype == "gap_fill":
+            max_auto += points
+            text = str(ans.get("value") or "").strip()[:300]
+            accepted = q.get("correct_answers") or []
+            ok = _norm_text(text) in accepted if text else False
+            earned = points if ok else 0.0
+            auto_score += earned
+            rows.append(
+                {
+                    "question_id": qid,
+                    "type": qtype,
+                    "prompt": q.get("prompt") or "",
+                    "text": text,
+                    "correct": ok,
+                    "correct_answers": accepted,
+                    "explanation": q.get("explanation") or "",
+                    "points": points,
+                    "earned": earned,
+                }
+            )
+
+        elif qtype == "ordering":
+            max_auto += points
+            chosen_order = _parse_order_value(ans.get("value"))
+            correct_order = list(q.get("correct_order") or [])
+            ok = chosen_order == correct_order and len(chosen_order) == len(correct_order)
+            earned = points if ok else 0.0
+            auto_score += earned
+            options = q.get("options") or []
+            rows.append(
+                {
+                    "question_id": qid,
+                    "type": qtype,
+                    "prompt": q.get("prompt") or "",
+                    "options": options,
+                    "correct": ok,
+                    "chosen_order": chosen_order,
+                    "correct_order": correct_order,
+                    "explanation": q.get("explanation") or "",
+                    "points": points,
+                    "earned": earned,
+                }
+            )
+
+        else:  # essay / speaking
             essay_pending = True
             text = str(ans.get("value") or "").strip()[:5000]
             rows.append(
                 {
                     "question_id": qid,
-                    "type": "essay",
+                    "type": qtype,
                     "prompt": q.get("prompt") or "",
                     "text": text,
                     "points": points,
@@ -251,7 +395,8 @@ class AssessmentService:
         title = (body.get("title") or "").strip() or "Đề kiểm tra mới"
         questions = _clean_questions(body.get("questions"))
         if len(questions) < 1:
-            return {"error": "Cần ít nhất 1 câu hỏi (trắc nghiệm hoặc tự luận)"}, 400
+            return {"error": "Cần ít nhất 1 câu hỏi"}, 400
+        passages = _clean_passages(body.get("passages"))
         status = (body.get("status") or "published").strip()
         if status not in ("draft", "published", "closed"):
             status = "published"
@@ -270,11 +415,12 @@ class AssessmentService:
             "share_code": _share_code(),
             "created_by": user_id,
             "status": status,
+            "passages": passages,
             "questions": questions,
             "time_limit_minutes": time_limit,
             "question_count": len(questions),
-            "mcq_count": sum(1 for q in questions if q["type"] == "mcq"),
-            "essay_count": sum(1 for q in questions if q["type"] == "essay"),
+            "mcq_count": sum(1 for q in questions if q["type"] in ("mcq", "true_false")),
+            "essay_count": sum(1 for q in questions if q["type"] in MANUAL_TYPES),
         }
         if score_scale:
             doc["score_scale"] = score_scale
@@ -305,6 +451,8 @@ class AssessmentService:
         if "score_scale" in body:
             score_scale = _parse_score_scale(body.get("score_scale"))
             patch["score_scale"] = score_scale
+        if "passages" in body:
+            patch["passages"] = _clean_passages(body.get("passages"))
         if "questions" in body:
             questions = _clean_questions(body.get("questions"))
             if len(questions) < 1:
@@ -313,8 +461,8 @@ class AssessmentService:
                 questions = _apply_score_scale(questions, score_scale)
             patch["questions"] = questions
             patch["question_count"] = len(questions)
-            patch["mcq_count"] = sum(1 for q in questions if q["type"] == "mcq")
-            patch["essay_count"] = sum(1 for q in questions if q["type"] == "essay")
+            patch["mcq_count"] = sum(1 for q in questions if q["type"] in ("mcq", "true_false"))
+            patch["essay_count"] = sum(1 for q in questions if q["type"] in MANUAL_TYPES)
 
         if not patch:
             return {"item": existing}, 200
@@ -347,6 +495,7 @@ class AssessmentService:
                 "question_count": item.get("question_count"),
                 "mcq_count": item.get("mcq_count"),
                 "essay_count": item.get("essay_count"),
+                "passages": item.get("passages") or [],
                 "questions": _public_questions(item.get("questions")),
             }
         }, 200
