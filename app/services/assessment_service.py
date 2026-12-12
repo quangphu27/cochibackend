@@ -1,4 +1,5 @@
 """Teacher-authored assessments (MCQ + essay) with guest student take via share link."""
+import re
 import secrets
 import string
 from datetime import datetime
@@ -20,6 +21,10 @@ attempt_repo = AttemptRepo()
 
 MAX_QUESTIONS = 100
 MAX_TITLE = 200
+MAX_DESCRIPTION = 20000
+MAX_PROMPT = 5000
+# Legacy embed used before explanation field was stored server-side
+_REVIEW_MARKER = re.compile(r"\n?⟦REVIEW:(\d+)\|([\s\S]*?)⟧\s*$")
 
 
 def _share_code(n=8):
@@ -31,6 +36,18 @@ def _share_code(n=8):
     return secrets.token_urlsafe(8)[:10]
 
 
+def _parse_score_scale(raw):
+    if raw is None or raw == "":
+        return None
+    try:
+        scale = float(raw)
+    except (TypeError, ValueError):
+        return None
+    if scale <= 0:
+        return None
+    return max(1.0, min(100.0, round(scale, 2)))
+
+
 def _clean_questions(raw):
     out = []
     for i, q in enumerate(raw or []):
@@ -40,6 +57,12 @@ def _clean_questions(raw):
         if qtype not in ("mcq", "essay"):
             continue
         prompt = (q.get("prompt") or q.get("question") or "").strip()
+        explanation = (q.get("explanation") or q.get("explain") or "").strip()
+        marker = _REVIEW_MARKER.search(prompt)
+        if marker:
+            prompt = _REVIEW_MARKER.sub("", prompt).strip()
+            if not explanation:
+                explanation = (marker.group(2) or "").strip()
         if not prompt:
             continue
         try:
@@ -50,9 +73,13 @@ def _clean_questions(raw):
         item = {
             "id": (q.get("id") or f"q{i + 1}").strip()[:40],
             "type": qtype,
-            "prompt": prompt[:2000],
+            "prompt": prompt[:MAX_PROMPT],
             "points": points,
+            "explanation": explanation[:1000],
         }
+        section = (q.get("section") or "").strip()
+        if section:
+            item["section"] = section[:80]
         if qtype == "mcq":
             options = [str(o).strip()[:300] for o in (q.get("options") or []) if str(o).strip()]
             if len(options) < 2:
@@ -61,17 +88,62 @@ def _clean_questions(raw):
                 correct = int(q.get("correct_index", q.get("correctIndex", 0)))
             except (TypeError, ValueError):
                 correct = 0
+            if marker:
+                try:
+                    correct = int(marker.group(1))
+                except (TypeError, ValueError):
+                    pass
             correct = max(0, min(len(options) - 1, correct))
             item["options"] = options[:8]
             item["correct_index"] = correct
-            item["explanation"] = (q.get("explanation") or q.get("explain") or "").strip()[:1000]
         else:
             item["rubric"] = (q.get("rubric") or "").strip()[:500]
-            item["explanation"] = (q.get("explanation") or q.get("explain") or "").strip()[:1000]
         out.append(item)
         if len(out) >= MAX_QUESTIONS:
             break
     return out
+
+
+def _apply_score_scale(questions, score_scale):
+    """Spread points evenly so totals match score_scale (e.g. 10)."""
+    if not score_scale or not questions:
+        return questions
+    n = len(questions)
+    each = round(float(score_scale) / n, 4)
+    for q in questions:
+        q["points"] = max(0.01, each)
+    # Fix rounding drift on last question
+    total = round(sum(q["points"] for q in questions), 4)
+    drift = round(float(score_scale) - total, 4)
+    if questions and abs(drift) >= 0.0001:
+        questions[-1]["points"] = round(questions[-1]["points"] + drift, 4)
+    return questions
+
+
+def _scale_grading(grading, score_scale, questions):
+    """Normalize attempt scores to score_scale based on MCQ correctness ratio."""
+    if not score_scale:
+        return grading
+    mcq = [q for q in (questions or []) if q.get("type") == "mcq"]
+    if not mcq:
+        return grading
+    rows = grading.get("results") or []
+    correct = sum(1 for r in rows if r.get("type") == "mcq" and r.get("correct"))
+    scaled = round((correct / len(mcq)) * float(score_scale), 2)
+    grading["auto_score"] = scaled
+    grading["max_auto_score"] = float(score_scale)
+    if not grading.get("essay_pending"):
+        grading["max_total"] = float(score_scale)
+    else:
+        essay_pts = sum(float(q.get("points") or 0) for q in (questions or []) if q.get("type") == "essay")
+        grading["max_total"] = round(float(score_scale) + essay_pts, 2)
+    # Re-stamp earned on MCQ rows proportionally for display
+    per = round(float(score_scale) / len(mcq), 4)
+    for r in rows:
+        if r.get("type") == "mcq":
+            r["points"] = per
+            r["earned"] = per if r.get("correct") else 0.0
+    return grading
 
 
 def _public_questions(questions):
@@ -83,6 +155,8 @@ def _public_questions(questions):
             "prompt": q.get("prompt"),
             "points": q.get("points", 1),
         }
+        if q.get("section"):
+            item["section"] = q.get("section")
         if q.get("type") == "mcq":
             item["options"] = q.get("options") or []
         else:
@@ -186,10 +260,13 @@ class AssessmentService:
         except (TypeError, ValueError):
             time_limit = 0
         time_limit = max(0, min(300, time_limit))
+        score_scale = _parse_score_scale(body.get("score_scale"))
+        if score_scale:
+            questions = _apply_score_scale(questions, score_scale)
 
         doc = {
             "title": title[:MAX_TITLE],
-            "description": (body.get("description") or "").strip()[:1000],
+            "description": (body.get("description") or "").strip()[:MAX_DESCRIPTION],
             "share_code": _share_code(),
             "created_by": user_id,
             "status": status,
@@ -199,6 +276,8 @@ class AssessmentService:
             "mcq_count": sum(1 for q in questions if q["type"] == "mcq"),
             "essay_count": sum(1 for q in questions if q["type"] == "essay"),
         }
+        if score_scale:
+            doc["score_scale"] = score_scale
         created = assessment_repo.create(doc)
         return {"item": created}, 201
 
@@ -211,7 +290,7 @@ class AssessmentService:
         if "title" in body:
             patch["title"] = (body.get("title") or "").strip()[:MAX_TITLE] or existing["title"]
         if "description" in body:
-            patch["description"] = (body.get("description") or "").strip()[:1000]
+            patch["description"] = (body.get("description") or "").strip()[:MAX_DESCRIPTION]
         if "status" in body:
             st = (body.get("status") or "").strip()
             if st in ("draft", "published", "closed"):
@@ -222,10 +301,16 @@ class AssessmentService:
             except (TypeError, ValueError):
                 tl = 0
             patch["time_limit_minutes"] = max(0, min(300, tl))
+        score_scale = existing.get("score_scale")
+        if "score_scale" in body:
+            score_scale = _parse_score_scale(body.get("score_scale"))
+            patch["score_scale"] = score_scale
         if "questions" in body:
             questions = _clean_questions(body.get("questions"))
             if len(questions) < 1:
                 return {"error": "Cần ít nhất 1 câu hỏi"}, 400
+            if score_scale:
+                questions = _apply_score_scale(questions, score_scale)
             patch["questions"] = questions
             patch["question_count"] = len(questions)
             patch["mcq_count"] = sum(1 for q in questions if q["type"] == "mcq")
@@ -258,6 +343,7 @@ class AssessmentService:
                 "description": item.get("description"),
                 "share_code": item.get("share_code"),
                 "time_limit_minutes": item.get("time_limit_minutes") or 0,
+                "score_scale": item.get("score_scale"),
                 "question_count": item.get("question_count"),
                 "mcq_count": item.get("mcq_count"),
                 "essay_count": item.get("essay_count"),
@@ -279,7 +365,14 @@ class AssessmentService:
         if len(class_name) < 1:
             return {"error": "Vui lòng nhập lớp"}, 400
 
-        grading = _grade_answers(item.get("questions"), body.get("answers"))
+        questions = item.get("questions") or []
+        grading = _grade_answers(questions, body.get("answers"))
+        score_scale = _parse_score_scale(item.get("score_scale"))
+        # Default Practice-test style: if all MCQ and totals look like /10 intent, keep as stored points;
+        # when score_scale is set, normalize to that scale.
+        if score_scale:
+            grading = _scale_grading(grading, score_scale, questions)
+
         essay_scores = {}
         teacher_score = None
         final_score = grading["auto_score"]
@@ -318,6 +411,7 @@ class AssessmentService:
                 "final_score": attempt["final_score"],
                 "status": attempt["status"],
                 "essay_pending": grading["essay_pending"],
+                "score_scale": score_scale,
                 "review": grading.get("results") or [],
             }
         }, 201
