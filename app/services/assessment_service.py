@@ -83,6 +83,135 @@ def _clean_passages(raw):
     return out
 
 
+_SECTION_SPLIT = re.compile(r"={3,}\s*(.+?)\s*={3,}")
+
+
+def _slug_passage_id(title, index):
+    slug = re.sub(r"[^a-z0-9]+", "_", (title or "").lower()).strip("_")[:28]
+    return f"auto_{slug or f'p{index + 1}'}"
+
+
+def _infer_passage_kind(title, content=""):
+    t = f"{title} {content[:80]}".lower()
+    if "listen" in t:
+        return "listening"
+    if "advert" in t or "quảng cáo" in t:
+        return "advertisement"
+    if "dialogue" in t or "conversation" in t:
+        return "dialogue"
+    if "reading" in t or "đọc" in t:
+        return "reading"
+    return "other"
+
+
+def _extract_passages_from_description(description):
+    """Tách mô tả dạng ========== Title ========== thành passages + intro ngắn."""
+    raw = (description or "").strip()
+    if not raw or not _SECTION_SPLIT.search(raw):
+        return raw, []
+
+    markers = []
+    for m in _SECTION_SPLIT.finditer(raw):
+        markers.append({"title": (m.group(1) or "").strip(), "start": m.start(), "end": m.end()})
+    if not markers:
+        return raw, []
+
+    intro = raw[: markers[0]["start"]].strip()
+    passages = []
+    for i, marker in enumerate(markers):
+        content_end = markers[i + 1]["start"] if i + 1 < len(markers) else len(raw)
+        content = raw[marker["end"] : content_end].strip()
+        if not content:
+            continue
+        title = marker["title"]
+        passages.append(
+            {
+                "id": _slug_passage_id(title, i),
+                "kind": _infer_passage_kind(title, content),
+                "title": title[:200],
+                "content": content[:MAX_DESCRIPTION],
+            }
+        )
+        if len(passages) >= MAX_PASSAGES:
+            break
+    return intro, passages
+
+
+def _norm_key(s):
+    return re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
+
+
+def _link_questions_to_passages(questions, passages):
+    if not passages:
+        return questions
+    by_key = {}
+    for p in passages:
+        by_key[_norm_key(p.get("title") or "")] = p["id"]
+        by_key[_norm_key(p.get("id") or "")] = p["id"]
+
+    out = []
+    for q in questions:
+        item = dict(q)
+        pid = (item.get("passage_id") or "").strip()
+        if pid and any(p["id"] == pid for p in passages):
+            out.append(item)
+            continue
+
+        section_key = _norm_key(item.get("section") or "")
+        if section_key and section_key in by_key:
+            item["passage_id"] = by_key[section_key]
+            out.append(item)
+            continue
+
+        prompt = item.get("prompt") or ""
+        prompt_head = _norm_key(re.split(r"[–\-:.\n]", prompt, maxsplit=1)[0])
+        linked = None
+        for key, pid in by_key.items():
+            if not key:
+                continue
+            if prompt_head == key or prompt_head.startswith(key) or key.startswith(prompt_head):
+                linked = pid
+                break
+            if key in prompt_head or (section_key and key in section_key):
+                linked = pid
+                break
+        if not linked:
+            prompt_key = _norm_key(prompt)
+            for p in passages:
+                t = _norm_key(p.get("title") or "")
+                if t and (t in section_key or t in prompt_key):
+                    linked = p["id"]
+                    break
+        if linked:
+            item["passage_id"] = linked
+            if not item.get("section"):
+                match = next((p for p in passages if p["id"] == linked), None)
+                if match and match.get("title"):
+                    item["section"] = match["title"][:80]
+        out.append(item)
+    return out
+
+
+def _ensure_passages_material(description, passages, questions):
+    """
+    Đảm bảo đề có passages gắn câu hỏi.
+    - Nếu đã có passages: giữ nguyên, chỉ link câu còn thiếu passage_id
+    - Nếu chưa: tách từ description ========== ... ==========
+    """
+    cleaned_passages = _clean_passages(passages)
+    intro = (description or "").strip()
+    if not cleaned_passages:
+        intro, extracted = _extract_passages_from_description(description)
+        cleaned_passages = _clean_passages(extracted)
+        if cleaned_passages and not intro:
+            intro = (
+                f"Đề gồm {len(questions or [])} câu. "
+                "Đoạn văn và câu hỏi hiện khi bắt đầu làm bài."
+            )
+    linked = _link_questions_to_passages(questions or [], cleaned_passages)
+    return intro[:MAX_DESCRIPTION], cleaned_passages, linked
+
+
 def _clean_questions(raw):
     out = []
     for i, q in enumerate(raw or []):
@@ -396,7 +525,6 @@ class AssessmentService:
         questions = _clean_questions(body.get("questions"))
         if len(questions) < 1:
             return {"error": "Cần ít nhất 1 câu hỏi"}, 400
-        passages = _clean_passages(body.get("passages"))
         status = (body.get("status") or "published").strip()
         if status not in ("draft", "published", "closed"):
             status = "published"
@@ -409,9 +537,15 @@ class AssessmentService:
         if score_scale:
             questions = _apply_score_scale(questions, score_scale)
 
+        description, passages, questions = _ensure_passages_material(
+            body.get("description") or "",
+            body.get("passages"),
+            questions,
+        )
+
         doc = {
             "title": title[:MAX_TITLE],
-            "description": (body.get("description") or "").strip()[:MAX_DESCRIPTION],
+            "description": description,
             "share_code": _share_code(),
             "created_by": user_id,
             "status": status,
@@ -435,8 +569,6 @@ class AssessmentService:
         patch = {}
         if "title" in body:
             patch["title"] = (body.get("title") or "").strip()[:MAX_TITLE] or existing["title"]
-        if "description" in body:
-            patch["description"] = (body.get("description") or "").strip()[:MAX_DESCRIPTION]
         if "status" in body:
             st = (body.get("status") or "").strip()
             if st in ("draft", "published", "closed"):
@@ -451,14 +583,29 @@ class AssessmentService:
         if "score_scale" in body:
             score_scale = _parse_score_scale(body.get("score_scale"))
             patch["score_scale"] = score_scale
-        if "passages" in body:
-            patch["passages"] = _clean_passages(body.get("passages"))
-        if "questions" in body:
-            questions = _clean_questions(body.get("questions"))
+
+        touching_content = any(k in body for k in ("description", "passages", "questions"))
+        if touching_content:
+            questions = (
+                _clean_questions(body.get("questions"))
+                if "questions" in body
+                else list(existing.get("questions") or [])
+            )
             if len(questions) < 1:
                 return {"error": "Cần ít nhất 1 câu hỏi"}, 400
             if score_scale:
                 questions = _apply_score_scale(questions, score_scale)
+            description = (
+                body.get("description")
+                if "description" in body
+                else existing.get("description") or ""
+            )
+            passages_raw = body.get("passages") if "passages" in body else existing.get("passages")
+            description, passages, questions = _ensure_passages_material(
+                description, passages_raw, questions
+            )
+            patch["description"] = description
+            patch["passages"] = passages
             patch["questions"] = questions
             patch["question_count"] = len(questions)
             patch["mcq_count"] = sum(1 for q in questions if q["type"] in ("mcq", "true_false"))
@@ -484,19 +631,26 @@ class AssessmentService:
             return {"error": "Đề chưa được mở"}, 403
         if item.get("status") == "closed":
             return {"error": "Đề đã đóng", "closed": True, "title": item.get("title")}, 403
+
+        # Áp dụng cho đề cũ: tách đoạn từ description nếu thiếu passages
+        description, passages, questions = _ensure_passages_material(
+            item.get("description") or "",
+            item.get("passages") or [],
+            item.get("questions") or [],
+        )
         return {
             "item": {
                 "id": item["id"],
                 "title": item.get("title"),
-                "description": item.get("description"),
+                "description": description,
                 "share_code": item.get("share_code"),
                 "time_limit_minutes": item.get("time_limit_minutes") or 0,
                 "score_scale": item.get("score_scale"),
                 "question_count": item.get("question_count"),
                 "mcq_count": item.get("mcq_count"),
                 "essay_count": item.get("essay_count"),
-                "passages": item.get("passages") or [],
-                "questions": _public_questions(item.get("questions")),
+                "passages": passages,
+                "questions": _public_questions(questions),
             }
         }, 200
 
