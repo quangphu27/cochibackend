@@ -1,0 +1,595 @@
+{
+  "title": "ĐỀ ÔN THI HỌC KỲ 1 – TIẾNG ANH 10 (Global Success)",
+  "description": "I. LISTENING (Question 1 – Question 10)\nPart 1: Listen to a talk about sharing household chores in a family and decide whether the statements are True (A) or False (B). (1.0 pt)\nPart 2: Listen to a conversation between Minh and Hoa about a school music festival and decide whether the statements are True (A) or False (B). (1.0 pt)\n\nII. ADVERTISEMENT (Question 11 – Question 15)\nRead the advertisement and choose the correct option A, B, C, or D for each blank. (1.0 pt)\n\nIII. LEAFLET / ANNOUNCEMENT (Question 16 – Question 20)\nRead the announcement and choose the correct option A, B, C, or D for each blank. (1.0 pt)\n\nIV. CLOZE TEST (Question 21 – Question 25)\nRead the passage and choose the correct word or phrase A, B, C, or D for each blank. (1.0 pt)\n\nV. READING COMPREHENSION (Question 26 – Question 31)\nRead the passage and choose the best answer A, B, C, or D to each question.\n\nVI. ARRANGEMENT (Question 32 – Question 35)\nChoose the best arrangement of utterances or sentences to make a meaningful exchange or text.",
+  "time_limit_minutes": 45,
+  "status": "draft",
+  "score_scale": 10,
+  "passages": [
+    {
+      "id": "p_listen_p1",
+      "kind": "listening",
+      "title": "I. LISTENING – Part 1 (Questions 1–5)",
+      "content": "Listen to a talk about sharing household chores in a family and decide whether the statements are True (A) or False (B).",
+      "audio_url": "/amthanh/hk1-lop10-gs/part1.mp3"
+    },
+    {
+      "id": "p_listen_p2",
+      "kind": "listening",
+      "title": "I. LISTENING – Part 2 (Questions 6–10)",
+      "content": "Listen to a conversation between Minh and Hoa about a school music festival and decide whether the statements are True (A) or False (B).",
+      "audio_url": "/amthanh/hk1-lop10-gs/part2.mp3"
+    },
+    {
+      "id": "p_ad_green",
+      "kind": "advertisement",
+      "title": "JOIN OUR GREEN CLASSROOM CHALLENGE!",
+      "content": "Read the following advertisement and mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 11 to 15.\n\nJOIN OUR GREEN CLASSROOM CHALLENGE!\nWant to make your classroom greener and healthier this month? Join our school-wide challenge and compete with other classes! We are looking for (11) _______ students who enjoy teamwork and creative ideas. (12) _______ some classrooms are small, everyone can still keep indoor plants and reduce paper waste. Take part now to (13) _______ a positive impact on our daily school habits. Last week, energy-saving posters (14) _______ on every noticeboard. Since the start of the term, our class (15) _______ electricity every afternoon before going home. Register today!"
+    },
+    {
+      "id": "p_leaflet_charity",
+      "kind": "other",
+      "title": "CHARITY BOOK & CLOTHES DRIVE FOR HIGHLAND STUDENTS",
+      "content": "Read the following announcement and mark the letter A, B, C, or D on your answer sheet to indicate the correct option that best fits each of the numbered blanks from 16 to 20.\n\nCHARITY BOOK & CLOTHES DRIVE FOR HIGHLAND STUDENTS\nOur Youth Union is organising a charity drive next week to support students in remote areas! This event offers a very (16) _______ way for you to help others. Students who are keen (17) _______ community service can bring donated items to the library. We hope (18) _______ over two hundred notebooks and warm sweaters by Friday afternoon. Please pack the items (19) _______ were collected from your classmates into clean bags. Before the delivery day, volunteers will (20) _______ the donations and label every box clearly. Join us and share the warmth!"
+    },
+    {
+      "id": "p_cloze_tech",
+      "kind": "reading",
+      "title": "IV. CLOZE TEST – Technology and learning",
+      "content": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the correct word or phrase that best fits each of the numbered blanks from 21 to 25.\n\nModern technology is changing how high school students learn and solve problems every day. Last month, our science club (21) _______ a workshop on useful learning tools for tenth graders. Many students felt (22) _______ when they first tried digital flashcard apps and smart note-taking software. However, after practising for two weeks, most members found these tools easy and time-saving. One student remarked that the workshop gave her a valuable (23) _______ to organise her revision more effectively. During the session, teachers also guided learners (24) _______ reliable online dictionaries instead of guessing unfamiliar words. Everyone agreed that smart study habits can help (25) _______ stress and improve academic results."
+    },
+    {
+      "id": "p_reading_volunteer",
+      "kind": "reading",
+      "title": "V. READING COMPREHENSION – Volunteering",
+      "content": "Read the following passage and mark the letter A, B, C, or D on your answer sheet to indicate the best answer to each of the questions from 26 to 31.\n\n[1] Volunteering in local communities has become an important activity for many high school students. Whether helping elderly neighbours, tutoring younger children, or cleaning up public parks, students gain real-world experience outside the classroom. Participating in volunteer projects shows young people that their actions can make a real difference to others.\n\n[2] Beyond helping people in need, community service brings clear personal benefits to students. Working in teams teaches teenagers how to communicate politely, listen carefully, and solve problems together. Many volunteers also report feeling more confident and grateful after seeing how others live. In addition, planning charity events or fundraising activities helps students build time-management and leadership skills.\n\n[3] Volunteering also strengthens bonds across generations and social groups. When students spend time talking with older residents or supporting children from low-income families, they learn to respect different life stories. Such connections create warmer, more supportive neighbourhoods where people care for one another.\n\n[4] Still, students should balance volunteering with their schoolwork and rest. Taking on too many tasks at once can cause tiredness and affect exam preparation. By choosing suitable activities and managing their schedules wisely, students can enjoy meaningful service while staying healthy and focused on their studies."
+    },
+    {
+      "id": "p_arrangement",
+      "kind": "other",
+      "title": "VI. ARRANGEMENT (Questions 32–35)",
+      "content": "Mark the letter A, B, C, or D on your answer sheet to indicate the best arrangement of utterances or sentences to make a meaningful exchange or text in each of the following questions from 32 to 35."
+    }
+  ],
+  "questions": [
+    {
+      "id": "l1q1",
+      "type": "true_false",
+      "prompt": "Question 1. The speaker says that sharing housework helps family members understand and support one another better.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 0,
+      "explanation": "Đúng (A). Bài nghe: \"sharing housework helps family members understand and support one another better\".",
+      "section": "I. LISTENING – Part 1",
+      "passage_id": "p_listen_p1"
+    },
+    {
+      "id": "l1q2",
+      "type": "true_false",
+      "prompt": "Question 2. Teenagers in the talk usually do the heavy yard work every morning before school.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 1,
+      "explanation": "Sai (B). Bài nghe: teenagers làm việc nhẹ như rửa bát, dọn phòng sau giờ học; việc nặng ngoài sân do cả nhà làm vào Chủ nhật.",
+      "section": "I. LISTENING – Part 1",
+      "passage_id": "p_listen_p1"
+    },
+    {
+      "id": "l1q3",
+      "type": "true_false",
+      "prompt": "Question 3. Preparing simple dinners together gives parents and children extra time to talk.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 0,
+      "explanation": "Đúng (A). Bài nghe: cooking simple dinners together gives parents and children \"extra time to talk\".",
+      "section": "I. LISTENING – Part 1",
+      "passage_id": "p_listen_p1"
+    },
+    {
+      "id": "l1q4",
+      "type": "true_false",
+      "prompt": "Question 4. A weekly chore chart makes responsibilities clearer and prevents arguments.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 0,
+      "explanation": "Đúng (A). Bài nghe: a weekly chore chart makes responsibilities clear and helps families avoid arguments.",
+      "section": "I. LISTENING – Part 1",
+      "passage_id": "p_listen_p1"
+    },
+    {
+      "id": "l1q5",
+      "type": "true_false",
+      "prompt": "Question 5. The speaker advises parents to do all cleaning tasks during exam weeks so children can rest completely.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 1,
+      "explanation": "Sai (B). Bài nghe: trong tuần thi chỉ nên giảm việc nhà, con vẫn làm việc nhỏ (vd. dọn giường) khoảng 15 phút; cha mẹ không làm hết mọi việc.",
+      "section": "I. LISTENING – Part 1",
+      "passage_id": "p_listen_p1"
+    },
+    {
+      "id": "l2q6",
+      "type": "true_false",
+      "prompt": "Question 6. The school music festival will take place in the main hall next Friday afternoon.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 0,
+      "explanation": "Đúng (A). Bài nghe: the festival will be held in the main hall next Friday afternoon.",
+      "section": "I. LISTENING – Part 2",
+      "passage_id": "p_listen_p2"
+    },
+    {
+      "id": "l2q7",
+      "type": "true_false",
+      "prompt": "Question 7. Hoa's class plans to perform both a traditional folk song and an acoustic guitar piece.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 1,
+      "explanation": "Sai (B). Lớp Hoa biểu diễn một bài dân ca và một điệu múa nhóm (group dance), không có guitar acoustic.",
+      "section": "I. LISTENING – Part 2",
+      "passage_id": "p_listen_p2"
+    },
+    {
+      "id": "l2q8",
+      "type": "true_false",
+      "prompt": "Question 8. Minh has already finished practising his solo song without any difficulty.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 1,
+      "explanation": "Sai (B). Minh vẫn đang luyện tập và gặp khó khăn với những nốt cao ở đoạn điệp khúc.",
+      "section": "I. LISTENING – Part 2",
+      "passage_id": "p_listen_p2"
+    },
+    {
+      "id": "l2q9",
+      "type": "true_false",
+      "prompt": "Question 9. The sound system in the hall was checked by the tech team yesterday.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 0,
+      "explanation": "Đúng (A). Bài nghe: the tech team checked the sound system in the hall yesterday, everything works well.",
+      "section": "I. LISTENING – Part 2",
+      "passage_id": "p_listen_p2"
+    },
+    {
+      "id": "l2q10",
+      "type": "true_false",
+      "prompt": "Question 10. Hoa suggests inviting parents and alumni to watch the rehearsal tomorrow morning.",
+      "points": 0.2,
+      "options": [
+        "True",
+        "False"
+      ],
+      "correct_index": 1,
+      "explanation": "Sai (B). Hoa đề nghị mời phụ huynh và cựu học sinh đến xem buổi biểu diễn chính thức; buổi tập thử sáng mai chỉ dành cho người biểu diễn.",
+      "section": "I. LISTENING – Part 2",
+      "passage_id": "p_listen_p2"
+    },
+    {
+      "id": "ad1q11",
+      "type": "mcq",
+      "prompt": "Question 11. We are looking for (11) _______ students who enjoy teamwork and creative ideas.",
+      "points": 0.2,
+      "options": [
+        "lazy",
+        "active",
+        "nervous",
+        "careless"
+      ],
+      "correct_index": 1,
+      "explanation": "active = năng nổ, tích cực – hợp với học sinh thích làm việc nhóm và có ý tưởng sáng tạo. lazy = lười; nervous = lo lắng; careless = bất cẩn.",
+      "section": "II. ADVERTISEMENT",
+      "passage_id": "p_ad_green"
+    },
+    {
+      "id": "ad1q12",
+      "type": "mcq",
+      "prompt": "Question 12. (12) _______ some classrooms are small, everyone can still keep indoor plants and reduce paper waste.",
+      "points": 0.2,
+      "options": [
+        "Because",
+        "Although",
+        "However",
+        "Therefore"
+      ],
+      "correct_index": 1,
+      "explanation": "Although + mệnh đề = mặc dù (nhượng bộ): dù một số lớp nhỏ, vẫn có thể trồng cây. However/Therefore là trạng từ liên kết, cần dấu phẩy và đứng giữa hai câu.",
+      "section": "II. ADVERTISEMENT",
+      "passage_id": "p_ad_green"
+    },
+    {
+      "id": "ad1q13",
+      "type": "mcq",
+      "prompt": "Question 13. Take part now to (13) _______ a positive impact on our daily school habits.",
+      "points": 0.2,
+      "options": [
+        "make",
+        "do",
+        "take",
+        "give"
+      ],
+      "correct_index": 0,
+      "explanation": "Collocation: make a positive impact on … = tạo ảnh hưởng tích cực đến …",
+      "section": "II. ADVERTISEMENT",
+      "passage_id": "p_ad_green"
+    },
+    {
+      "id": "ad1q14",
+      "type": "mcq",
+      "prompt": "Question 14. Last week, energy-saving posters (14) _______ on every noticeboard.",
+      "points": 0.2,
+      "options": [
+        "put",
+        "are putting",
+        "were put",
+        "have put"
+      ],
+      "correct_index": 2,
+      "explanation": "\"Last week\" → quá khứ đơn; posters là vật bị tác động (được dán) → bị động quá khứ đơn: were put.",
+      "section": "II. ADVERTISEMENT",
+      "passage_id": "p_ad_green"
+    },
+    {
+      "id": "ad1q15",
+      "type": "mcq",
+      "prompt": "Question 15. Since the start of the term, our class (15) _______ electricity every afternoon before going home.",
+      "points": 0.2,
+      "options": [
+        "saves",
+        "saved",
+        "is saving",
+        "has saved"
+      ],
+      "correct_index": 3,
+      "explanation": "\"Since the start of the term\" → thì hiện tại hoàn thành: has saved (chủ ngữ số ít \"our class\").",
+      "section": "II. ADVERTISEMENT",
+      "passage_id": "p_ad_green"
+    },
+    {
+      "id": "lf1q16",
+      "type": "mcq",
+      "prompt": "Question 16. This event offers a very (16) _______ way for you to help others.",
+      "points": 0.2,
+      "options": [
+        "help",
+        "helpful",
+        "helpfully",
+        "helplessness"
+      ],
+      "correct_index": 1,
+      "explanation": "Sau \"very\" và trước danh từ \"way\" cần tính từ → helpful (hữu ích). help = động/danh từ; helpfully = trạng từ; helplessness = danh từ (sự bất lực).",
+      "section": "III. LEAFLET / ANNOUNCEMENT",
+      "passage_id": "p_leaflet_charity"
+    },
+    {
+      "id": "lf1q17",
+      "type": "mcq",
+      "prompt": "Question 17. Students who are keen (17) _______ community service can bring donated items to the library.",
+      "points": 0.2,
+      "options": [
+        "on",
+        "at",
+        "for",
+        "with"
+      ],
+      "correct_index": 0,
+      "explanation": "Collocation: be keen on + N/V-ing = say mê, thích …",
+      "section": "III. LEAFLET / ANNOUNCEMENT",
+      "passage_id": "p_leaflet_charity"
+    },
+    {
+      "id": "lf1q18",
+      "type": "mcq",
+      "prompt": "Question 18. We hope (18) _______ over two hundred notebooks and warm sweaters by Friday afternoon.",
+      "points": 0.2,
+      "options": [
+        "collecting",
+        "collect",
+        "to collect",
+        "collected"
+      ],
+      "correct_index": 2,
+      "explanation": "hope + to V (cùng chủ ngữ): \"We hope to collect…\" = chúng tôi hy vọng thu được …",
+      "section": "III. LEAFLET / ANNOUNCEMENT",
+      "passage_id": "p_leaflet_charity"
+    },
+    {
+      "id": "lf1q19",
+      "type": "mcq",
+      "prompt": "Question 19. Please pack the items (19) _______ were collected from your classmates into clean bags.",
+      "points": 0.2,
+      "options": [
+        "who",
+        "whom",
+        "which",
+        "whose"
+      ],
+      "correct_index": 2,
+      "explanation": "Đại từ quan hệ thay cho danh từ chỉ vật \"the items\" và làm chủ ngữ của \"were collected\" → which.",
+      "section": "III. LEAFLET / ANNOUNCEMENT",
+      "passage_id": "p_leaflet_charity"
+    },
+    {
+      "id": "lf1q20",
+      "type": "mcq",
+      "prompt": "Question 20. Before the delivery day, volunteers will (20) _______ the donations and label every box clearly.",
+      "points": 0.2,
+      "options": [
+        "sort out",
+        "break down",
+        "put off",
+        "run out"
+      ],
+      "correct_index": 0,
+      "explanation": "sort out = phân loại, sắp xếp (đồ quyên góp). break down = hỏng; put off = trì hoãn; run out = cạn kiệt.",
+      "section": "III. LEAFLET / ANNOUNCEMENT",
+      "passage_id": "p_leaflet_charity"
+    },
+    {
+      "id": "cl1q21",
+      "type": "mcq",
+      "prompt": "Question 21. Last month, our science club (21) _______ a workshop on useful learning tools for tenth graders.",
+      "points": 0.2,
+      "options": [
+        "hosts",
+        "hosted",
+        "is hosting",
+        "has hosted"
+      ],
+      "correct_index": 1,
+      "explanation": "\"Last month\" là mốc thời gian đã qua → quá khứ đơn: hosted.",
+      "section": "IV. CLOZE TEST",
+      "passage_id": "p_cloze_tech"
+    },
+    {
+      "id": "cl1q22",
+      "type": "mcq",
+      "prompt": "Question 22. Many students felt (22) _______ when they first tried digital flashcard apps and smart note-taking software.",
+      "points": 0.2,
+      "options": [
+        "confused",
+        "confusing",
+        "confuse",
+        "confusedly"
+      ],
+      "correct_index": 0,
+      "explanation": "Sau \"felt\" (linking verb) cần tính từ chỉ cảm xúc của người → confused (bối rối). confusing = gây bối rối (chỉ vật/sự việc).",
+      "section": "IV. CLOZE TEST",
+      "passage_id": "p_cloze_tech"
+    },
+    {
+      "id": "cl1q23",
+      "type": "mcq",
+      "prompt": "Question 23. One student remarked that the workshop gave her a valuable (23) _______ to organise her revision more effectively.",
+      "points": 0.2,
+      "options": [
+        "charger",
+        "invention",
+        "chance",
+        "screen"
+      ],
+      "correct_index": 2,
+      "explanation": "a valuable chance to V = một cơ hội quý giá để … Các từ còn lại (bộ sạc, phát minh, màn hình) không hợp nghĩa.",
+      "section": "IV. CLOZE TEST",
+      "passage_id": "p_cloze_tech"
+    },
+    {
+      "id": "cl1q24",
+      "type": "mcq",
+      "prompt": "Question 24. During the session, teachers also guided learners (24) _______ reliable online dictionaries instead of guessing unfamiliar words.",
+      "points": 0.2,
+      "options": [
+        "use",
+        "using",
+        "to use",
+        "used"
+      ],
+      "correct_index": 2,
+      "explanation": "guide somebody to do something = hướng dẫn ai làm gì → to use.",
+      "section": "IV. CLOZE TEST",
+      "passage_id": "p_cloze_tech"
+    },
+    {
+      "id": "cl1q25",
+      "type": "mcq",
+      "prompt": "Question 25. Everyone agreed that smart study habits can help (25) _______ stress and improve academic results.",
+      "points": 0.2,
+      "options": [
+        "reduce",
+        "do",
+        "make",
+        "pay"
+      ],
+      "correct_index": 0,
+      "explanation": "reduce stress = giảm căng thẳng; help + V (bare) và song song với \"improve\".",
+      "section": "IV. CLOZE TEST",
+      "passage_id": "p_cloze_tech"
+    },
+    {
+      "id": "rc1q26",
+      "type": "mcq",
+      "prompt": "Question 26. Which of the following would be the best title for the passage?",
+      "points": 0.2,
+      "options": [
+        "How to Organise a School Fundraising Fair",
+        "Benefits and Smart Balance in Student Volunteering",
+        "Life in Remote Mountain Villages",
+        "Why Teenagers Dislike Community Rules"
+      ],
+      "correct_index": 1,
+      "explanation": "Bài nói về lợi ích của hoạt động tình nguyện đối với học sinh (đoạn 1–3) và việc cân bằng với học tập (đoạn 4) → B.",
+      "section": "V. READING COMPREHENSION",
+      "passage_id": "p_reading_volunteer"
+    },
+    {
+      "id": "rc1q27",
+      "type": "mcq",
+      "prompt": "Question 27. Which of the following is NOT TRUE according to the passage?",
+      "points": 0.2,
+      "options": [
+        "Community service helps students learn teamwork and problem-solving skills.",
+        "Volunteering can connect students with people from different backgrounds.",
+        "Doing too many volunteer tasks at once may lead to tiredness.",
+        "Students should ignore their studies whenever a volunteer project starts."
+      ],
+      "correct_index": 3,
+      "explanation": "Đoạn 4: học sinh nên cân bằng tình nguyện với học tập và nghỉ ngơi, không phải bỏ bê việc học → D là NOT TRUE.",
+      "section": "V. READING COMPREHENSION",
+      "passage_id": "p_reading_volunteer"
+    },
+    {
+      "id": "rc1q28",
+      "type": "mcq",
+      "prompt": "Question 28. The word 'they' in paragraph 3 refers to ______.",
+      "points": 0.2,
+      "options": [
+        "students",
+        "older residents",
+        "children",
+        "life stories"
+      ],
+      "correct_index": 0,
+      "explanation": "Đoạn 3: \"When students spend time talking with older residents…, they learn to respect…\" → they = students.",
+      "section": "V. READING COMPREHENSION",
+      "passage_id": "p_reading_volunteer"
+    },
+    {
+      "id": "rc1q29",
+      "type": "mcq",
+      "prompt": "Question 29. The word 'grateful' in paragraph 2 is CLOSEST in meaning to ______.",
+      "points": 0.2,
+      "options": [
+        "thankful",
+        "impatient",
+        "careless",
+        "anxious"
+      ],
+      "correct_index": 0,
+      "explanation": "grateful = biết ơn ≈ thankful. impatient = thiếu kiên nhẫn; careless = bất cẩn; anxious = lo lắng.",
+      "section": "V. READING COMPREHENSION",
+      "passage_id": "p_reading_volunteer"
+    },
+    {
+      "id": "rc1q30",
+      "type": "mcq",
+      "prompt": "Question 30. According to paragraph 2, what skills can students develop by planning charity events or fundraising activities?",
+      "points": 0.2,
+      "options": [
+        "Cooking and gardening skills",
+        "Time-management and leadership skills",
+        "Coding and design skills",
+        "Driving and repair skills"
+      ],
+      "correct_index": 1,
+      "explanation": "Đoạn 2: \"planning charity events or fundraising activities helps students build time-management and leadership skills.\"",
+      "section": "V. READING COMPREHENSION",
+      "passage_id": "p_reading_volunteer"
+    },
+    {
+      "id": "rc1q31",
+      "type": "mcq",
+      "prompt": "Question 31. It can be inferred from the passage that ______.",
+      "points": 0.2,
+      "options": [
+        "volunteering only helps students who want to work in charities later",
+        "careful planning allows students to help others without harming their studies",
+        "elderly neighbours never learn anything from high school students",
+        "schoolwork is less important than weekend community events"
+      ],
+      "correct_index": 1,
+      "explanation": "Đoạn 4: chọn hoạt động phù hợp và sắp xếp lịch hợp lý giúp vừa phục vụ cộng đồng vừa giữ sức khỏe và học tập → B.",
+      "section": "V. READING COMPREHENSION",
+      "passage_id": "p_reading_volunteer"
+    },
+    {
+      "id": "ar1q32",
+      "type": "mcq",
+      "prompt": "Question 32 (Unit 1 – Family Life)\na. Tuan: I usually water the plants in the morning and sweep the living room floor after school.\nb. Mai: I agree. When everyone pitches in, no single person feels overloaded.\nc. Mai: What household chores do you often do at home, Tuan?",
+      "points": 0.2,
+      "options": [
+        "c-a-b",
+        "a-c-b",
+        "c-b-a",
+        "b-a-c"
+      ],
+      "correct_index": 0,
+      "explanation": "Mai hỏi (c) → Tuan trả lời (a) → Mai nhận xét, đồng tình (b). \"I agree\" phải đứng sau lời kể của Tuan.",
+      "section": "VI. ARRANGEMENT",
+      "passage_id": "p_arrangement"
+    },
+    {
+      "id": "ar1q33",
+      "type": "mcq",
+      "prompt": "Question 33 (Unit 2 – Humans and the Environment)\na. Nam: That's true. Bringing our own cloth bags can cut down on plastic waste a lot.\nb. Lan: We can start by putting separate bins for paper and plastic in every classroom.\nc. Nam: Let's share this eco-friendly idea with our class monitor this afternoon.\nd. Nam: I noticed too many single-use plastic cups left in the schoolyard after break.\ne. Lan: Also, our class could organise a monthly green day to care for school trees.",
+      "points": 0.2,
+      "options": [
+        "d-e-b-a-c",
+        "d-b-e-a-c",
+        "b-d-a-e-c",
+        "c-d-b-a-e"
+      ],
+      "correct_index": 1,
+      "explanation": "Nam nêu vấn đề (d) → Lan đề xuất thùng rác phân loại (b) → Lan thêm ý \"Also…\" (e) → Nam đồng tình, bổ sung túi vải (a) → Nam đề nghị chia sẻ ý tưởng (c). \"Also\" (e) chỉ đứng sau khi Lan đã đưa ý đầu (b).",
+      "section": "VI. ARRANGEMENT",
+      "passage_id": "p_arrangement"
+    },
+    {
+      "id": "ar1q34",
+      "type": "mcq",
+      "prompt": "Question 34 (Unit 3 – Music)\nDear Huy,\na. The show will take place in the school auditorium next Saturday evening.\nb. I am writing to invite you to our class music evening at school.\nc. Please reply before Thursday so I can reserve a good seat for you.\nd. Several classmates have practised acoustic songs and group dances for weeks.\ne. All money raised will go toward buying musical instruments for our school club.",
+      "points": 0.2,
+      "options": [
+        "b-a-d-e-c",
+        "d-b-a-e-c",
+        "b-d-a-e-c",
+        "c-b-d-a-e"
+      ],
+      "correct_index": 0,
+      "explanation": "Thư mời: nêu lời mời (b) → thời gian, địa điểm (a) → nội dung chương trình (d) → mục đích số tiền thu được (e) → đề nghị phản hồi (c).",
+      "section": "VI. ARRANGEMENT",
+      "passage_id": "p_arrangement"
+    },
+    {
+      "id": "ar1q35",
+      "type": "mcq",
+      "prompt": "Question 35 (Unit 4 – For a Better Community)\na. Last month, our club gathered dozens of backpacks, notebooks, and storybooks from generous parents and teachers.\nb. Seeing young learners read new books with bright smiles gave every volunteer deep joy and pride.\nc. Taking part in community projects helps students build kindness, patience, and practical teamwork skills.\nd. Therefore, we packed all the gifts neatly into cartons and sent them to a rural primary school last weekend.",
+      "points": 0.2,
+      "options": [
+        "c-d-a-b",
+        "a-d-b-c",
+        "c-a-b-d",
+        "c-a-d-b"
+      ],
+      "correct_index": 3,
+      "explanation": "Câu khái quát (c) → việc đã làm: thu gom đồ (a) → \"Therefore\" đóng gói và gửi đi (d) → cảm xúc khi thấy các em đọc sách (b).",
+      "section": "VI. ARRANGEMENT",
+      "passage_id": "p_arrangement"
+    }
+  ]
+}
