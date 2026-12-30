@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng lật ôn tập mã đề 105</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      background: #f5f3ff;
+      color: #1e1b4b;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { font-size: 1.45rem; margin: 0 0 6px; }
+    .lead { margin: 0 0 16px; color: #4c1d95; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filters button, .nav button, .mark button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filters button { background: #fff; color: #5b21b6; }
+    .filters button.active { background: #6d28d9; color: #fff; }
+    .card {
+      width: 100%;
+      min-height: 240px;
+      border: 0;
+      border-radius: 24px;
+      padding: 28px 22px;
+      color: #fff;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.35;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(76, 29, 149, 0.18);
+    }
+    .card.front { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+    .card.back { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .hint, .count { text-align: center; color: #5b21b6; font-weight: 700; }
+    .nav, .mark { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .nav button { background: #fff; color: #5b21b6; }
+    .nav button:disabled { opacity: 0.4; }
+    .mark .know { background: #059669; color: #fff; }
+    .mark .again { background: #fff; color: #b45309; }
+    .stats { margin-top: 18px; text-align: center; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bảng lật ôn tập trước mã đề 105</h1>
+    <p class="lead">Chạm thẻ để lật. Mặt trước là câu hỏi, mặt sau là kiến thức cần nhớ. Phần này dùng để ôn, không phải đáp án đề.</p>
+    <div class="filters" id="filters"></div>
+    <button class="card front" id="card" type="button"></button>
+    <p class="hint">Chạm thẻ để lật</p>
+    <p class="count" id="count"></p>
+    <div class="nav">
+      <button type="button" id="prev">Trước</button>
+      <button type="button" id="shuffle">Xáo trộn</button>
+      <button type="button" id="next">Sau</button>
+    </div>
+    <div class="mark">
+      <button class="again" type="button" id="again">Chưa nhớ</button>
+      <button class="know" type="button" id="know">Nhớ rồi</button>
+    </div>
+    <p class="stats" id="stats"></p>
+  </main>
+  <script>
+    const cards = [
+      { group: "Ngữ pháp", front: "At the moment, now", back: "Hiện tại tiếp diễn: am / is / are + V-ing" },
+      { group: "Ngữ pháp", front: "Yesterday, last week", back: "Quá khứ đơn: V2 hoặc V-ed" },
+      { group: "Ngữ pháp", front: "Câu bị động ở hiện tại", back: "am / is / are + V3. Thường có by" },
+      { group: "Ngữ pháp", front: "Nối hai ý trái ngược", back: "but" },
+      { group: "Ngữ pháp", front: "because of, despite", back: "Đi với cụm danh từ, không đi với một mệnh đề đầy đủ" },
+      { group: "Ngữ pháp", front: "Sau động từ be", back: "Dùng tính từ: helpful, useful, portable" },
+      { group: "Ngữ pháp", front: "Bổ nghĩa cho động từ", back: "Dùng trạng từ -ly: beautifully, clearly" },
+      { group: "Ngữ pháp", front: "good ___ playing", back: "good at + V-ing" },
+      { group: "Ngữ pháp", front: "hope", back: "hope + to V" },
+      { group: "Ngữ pháp", front: "enjoy", back: "enjoy + V-ing" },
+      { group: "Ngữ pháp", front: "Đại từ quan hệ chỉ người, làm chủ ngữ", back: "who" },
+      { group: "Ngữ pháp", front: "Mệnh đề quan hệ có dấu phẩy", back: "Mệnh đề không xác định. Người dùng who, không dùng that" },
+      { group: "Ngữ pháp", front: "find out", back: "tìm hiểu, biết thêm" },
+      { group: "Ngữ pháp", front: "look after", back: "chăm sóc" },
+      { group: "Ngữ pháp", front: "give away", back: "cho đi, tặng" },
+      { group: "Ngữ pháp", front: "do the ___ : giặt quần áo", back: "laundry" },
+      { group: "Ngữ pháp", front: "___ the bed : dọn giường", back: "make" },
+      { group: "Từ vựng", front: "household chores", back: "việc nhà" },
+      { group: "Từ vựng", front: "volunteer", back: "tình nguyện viên; làm tình nguyện" },
+      { group: "Từ vựng", front: "clean-up", back: "buổi dọn vệ sinh" },
+      { group: "Từ vựng", front: "rubbish bags", back: "túi đựng rác" },
+      { group: "Từ vựng", front: "community garden", back: "vườn cộng đồng" },
+      { group: "Từ vựng", front: "donate", back: "quyên góp" },
+      { group: "Từ vựng", front: "repair", back: "sửa chữa" },
+      { group: "Từ vựng", front: "invention", back: "phát minh" },
+      { group: "Từ vựng", front: "e-reader", back: "máy đọc sách điện tử" },
+      { group: "Từ vựng", front: "voice recorder", back: "máy ghi âm" },
+      { group: "Từ vựng", front: "portable", back: "dễ mang theo" },
+      { group: "Từ vựng", front: "built-in dictionary", back: "từ điển có sẵn trong máy" },
+      { group: "Từ vựng", front: "lightweight", back: "nhẹ" },
+      { group: "Từ vựng", front: "reduce the use of paper", back: "giảm việc dùng giấy" },
+      { group: "Từ vựng", front: "permission", back: "sự cho phép" },
+      { group: "Từ vựng", front: "progress", back: "sự tiến bộ" },
+      { group: "Từ vựng", front: "daily routines", back: "thói quen hằng ngày" },
+      { group: "Từ vựng", front: "in pairs", back: "theo cặp" },
+      { group: "Từ vựng", front: "take turns", back: "thay phiên nhau" },
+      { group: "Từ vựng", front: "share the chores", back: "chia nhau việc nhà" },
+      { group: "Bài viết", front: "Đoạn văn 120–150 từ", back: "Nêu lợi ích của một phát minh. Có mở bài, First / Second / Third và câu kết" }
+    ];
+
+    const groups = ["Tất cả", "Ngữ pháp", "Từ vựng", "Bài viết"];
+    let filter = "Tất cả";
+    let order = [];
+    let index = 0;
+    let flipped = false;
+    const known = new Set();
+
+    const cardEl = document.getElementById("card");
+    const countEl = document.getElementById("count");
+    const statsEl = document.getElementById("stats");
+    const filtersEl = document.getElementById("filters");
+
+    function pool() {
+      return cards.map((card, i) => ({ card, i })).filter((item) => filter === "Tất cả" || item.card.group === filter);
+    }
+
+    function resetOrder() {
+      order = pool().map((item) => item.i);
+      index = 0;
+      flipped = false;
+      render();
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      groups.forEach((group) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = group;
+        if (group === filter) btn.className = "active";
+        btn.onclick = () => { filter = group; renderFilters(); resetOrder(); };
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const card = cards[order[index]];
+      cardEl.textContent = flipped ? card.back : card.front;
+      cardEl.className = flipped ? "card back" : "card front";
+      countEl.textContent = (index + 1) + " / " + order.length + " · " + card.group;
+      document.getElementById("prev").disabled = index === 0;
+      document.getElementById("next").disabled = index === order.length - 1;
+      statsEl.textContent = "Đã nhớ " + known.size + " / " + cards.length + " thẻ";
+    }
+
+    cardEl.onclick = () => { flipped = !flipped; render(); };
+    document.getElementById("prev").onclick = () => { if (index > 0) { index -= 1; flipped = false; render(); } };
+    document.getElementById("next").onclick = () => { if (index < order.length - 1) { index += 1; flipped = false; render(); } };
+    document.getElementById("shuffle").onclick = () => {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      index = 0;
+      flipped = false;
+      render();
+    };
+    document.getElementById("know").onclick = () => {
+      known.add(order[index]);
+      if (index < order.length - 1) index += 1;
+      flipped = false;
+      render();
+    };
+    document.getElementById("again").onclick = () => {
+      known.delete(order[index]);
+      if (index < order.length - 1) index += 1;
+      flipped = false;
+      render();
+    };
+
+    renderFilters();
+    resetOrder();
+  </script>
+</body>
+</html>

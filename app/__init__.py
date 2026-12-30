@@ -4,7 +4,7 @@ import os
 from urllib.parse import urlparse, unquote
 
 import cloudinary
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
 from werkzeug.exceptions import HTTPException
 from flask_cors import CORS
 
@@ -127,6 +127,12 @@ def create_app(config_name=None):
             "health": "/api/health",
             "frontend": app.config.get("FRONTEND_URL"),
         }), 200
+
+    @app.route("/on-tap-105")
+    def review_on_tap_105():
+        page = os.path.join(os.path.dirname(__file__), "review_on_tap_105.html")
+        with open(page, encoding="utf-8") as handle:
+            return Response(handle.read(), mimetype="text/html; charset=utf-8")
 
     @app.route("/api/health")
     def health():
