@@ -140,6 +140,12 @@ def create_app(config_name=None):
         with open(page, encoding="utf-8") as handle:
             return Response(handle.read(), mimetype="text/html; charset=utf-8")
 
+    @app.route("/rut-kinh-nghiem-10")
+    def review_rut_kinh_nghiem_10():
+        page = os.path.join(os.path.dirname(__file__), "review_rut_kinh_nghiem_10.html")
+        with open(page, encoding="utf-8") as handle:
+            return Response(handle.read(), mimetype="text/html; charset=utf-8")
+
     @app.route("/api/health")
     def health():
         return jsonify({
