@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng lật ôn lý thuyết lớp 11</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      background: #f5f3ff;
+      color: #1e1b4b;
+    }
+    main { max-width: 720px; margin: 0 auto; padding: 20px 16px 40px; }
+    h1 { font-size: 1.45rem; margin: 0 0 6px; }
+    .lead { margin: 0 0 16px; color: #4c1d95; }
+    .lead a { color: #6d28d9; font-weight: 800; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filters button, .nav button, .mark button {
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filters button { background: #fff; color: #5b21b6; }
+    .filters button.active { background: #6d28d9; color: #fff; }
+    .card {
+      width: 100%;
+      min-height: 240px;
+      border: 0;
+      border-radius: 24px;
+      padding: 28px 22px;
+      color: #fff;
+      font-size: 1.35rem;
+      font-weight: 800;
+      line-height: 1.35;
+      cursor: pointer;
+      box-shadow: 0 16px 40px rgba(76, 29, 149, 0.18);
+    }
+    .card.front { background: linear-gradient(135deg, #7c3aed, #4c1d95); }
+    .card.back { background: linear-gradient(135deg, #f97316, #c2410c); }
+    .hint, .count { text-align: center; color: #5b21b6; font-weight: 700; }
+    .nav, .mark { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .nav button { background: #fff; color: #5b21b6; }
+    .nav button:disabled { opacity: 0.4; }
+    .mark .know { background: #059669; color: #fff; }
+    .mark .again { background: #fff; color: #b45309; }
+    .stats { margin-top: 18px; text-align: center; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Bảng lật ôn lý thuyết lớp 11</h1>
+    <p class="lead">Chạm thẻ để lật. Ôn xong thì làm bài kiểm tra: <a href="https://bright-future-english.vercel.app/lam-bai/4hO2Rp0c">vào bài trắc nghiệm</a>.</p>
+    <div class="filters" id="filters"></div>
+    <button class="card front" id="card" type="button"></button>
+    <p class="hint">Chạm thẻ để lật</p>
+    <p class="count" id="count"></p>
+    <div class="nav">
+      <button type="button" id="prev">Trước</button>
+      <button type="button" id="shuffle">Xáo trộn</button>
+      <button type="button" id="next">Sau</button>
+    </div>
+    <div class="mark">
+      <button class="again" type="button" id="again">Chưa nhớ</button>
+      <button class="know" type="button" id="know">Nhớ rồi</button>
+    </div>
+    <p class="stats" id="stats"></p>
+  </main>
+  <script>
+    const cards = [
+      { group: "Ngữ pháp", front: "Since + mốc thời gian", back: "Hiện tại hoàn thành: have / has + V3. Ví dụ: has organised" },
+      { group: "Ngữ pháp", front: "Every summer, usually", back: "Hiện tại đơn. Chủ ngữ số ít thêm -s: holds" },
+      { group: "Ngữ pháp", front: "Last year, yesterday", back: "Quá khứ đơn: V2 hoặc V-ed. Ví dụ: hosted" },
+      { group: "Ngữ pháp", front: "Từ bắt đầu bằng nguyên âm", back: "Dùng an: an exhibition, an international workshop" },
+      { group: "Ngữ pháp", front: "interested ___", back: "interested in" },
+      { group: "Ngữ pháp", front: "prepare ___", back: "prepare for" },
+      { group: "Ngữ pháp", front: "keen ___", back: "keen on" },
+      { group: "Ngữ pháp", front: "encourage someone", back: "encourage + tân ngữ + to-V" },
+      { group: "Ngữ pháp", front: "suggest", back: "suggest + V-ing" },
+      { group: "Ngữ pháp", front: "decide", back: "decide + to-V" },
+      { group: "Ngữ pháp", front: "Bắt buộc, compulsory", back: "must" },
+      { group: "Ngữ pháp", front: "Không cần thiết", back: "need not hoặc don't have to" },
+      { group: "Ngữ pháp", front: "Cấm, forbidden", back: "mustn't" },
+      { group: "Ngữ pháp", front: "many và much", back: "many + danh từ đếm được số nhiều. much + danh từ không đếm được" },
+      { group: "Ngữ pháp", front: "Although", back: "Although + mệnh đề. Nối hai ý trong cùng một câu" },
+      { group: "Ngữ pháp", front: "Therefore, However", back: "Thường đứng đầu câu mới. Therefore nêu kết quả. However nêu ý trái ngược" },
+      { group: "Ngữ pháp", front: "Đại từ quan hệ chỉ người, làm chủ ngữ", back: "who" },
+      { group: "Ngữ pháp", front: "Mệnh đề quan hệ có dấu phẩy, chỉ vật", back: "Dùng which. Không dùng that" },
+      { group: "Cụm từ", front: "make a difference", back: "tạo nên sự khác biệt" },
+      { group: "Cụm từ", front: "raise awareness", back: "nâng cao nhận thức" },
+      { group: "Cụm từ", front: "play a role", back: "đóng vai trò" },
+      { group: "Cụm từ", front: "sign up for", back: "đăng ký tham gia" },
+      { group: "Cụm từ", front: "check out", back: "xem, tìm hiểu" },
+      { group: "Cụm từ", front: "bring together", back: "quy tụ, đưa mọi người lại với nhau" },
+      { group: "Cụm từ", front: "switch off", back: "tắt đèn, quạt hoặc thiết bị" },
+      { group: "Từ vựng", front: "diversity", back: "sự đa dạng" },
+      { group: "Từ vựng", front: "celebrations", back: "lễ hội, các hoạt động kỷ niệm" },
+      { group: "Từ vựng", front: "communication", back: "sự giao tiếp" },
+      { group: "Từ vựng", front: "representative", back: "người đại diện" },
+      { group: "Từ vựng", front: "renewable energy", back: "năng lượng tái tạo: solar and wind power" },
+      { group: "Từ vựng", front: "emissions", back: "khí thải" },
+      { group: "Từ vựng", front: "fossil fuels", back: "nhiên liệu hóa thạch: coal, oil, natural gas" },
+      { group: "Từ vựng", front: "deforestation", back: "nạn phá rừng" },
+      { group: "Từ vựng", front: "pollutants", back: "chất gây ô nhiễm" },
+      { group: "Từ vựng", front: "habitats", back: "môi trường sống" },
+      { group: "Từ vựng", front: "solutions", back: "giải pháp" },
+      { group: "Từ vựng", front: "essential", back: "necessary: thiết yếu" },
+      { group: "Từ vựng", front: "livelihoods", back: "means of earning a living: sinh kế" },
+      { group: "Từ vựng", front: "leadership skills", back: "kỹ năng lãnh đạo" }
+    ];
+
+    const groups = ["Tất cả", "Ngữ pháp", "Cụm từ", "Từ vựng"];
+    let filter = "Tất cả";
+    let order = [];
+    let index = 0;
+    let flipped = false;
+    const known = new Set();
+
+    const cardEl = document.getElementById("card");
+    const countEl = document.getElementById("count");
+    const statsEl = document.getElementById("stats");
+    const filtersEl = document.getElementById("filters");
+
+    function pool() {
+      return cards.map((card, i) => ({ card, i })).filter((item) => filter === "Tất cả" || item.card.group === filter);
+    }
+
+    function resetOrder() {
+      order = pool().map((item) => item.i);
+      index = 0;
+      flipped = false;
+      render();
+    }
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      groups.forEach((group) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = group;
+        if (group === filter) btn.className = "active";
+        btn.onclick = () => { filter = group; renderFilters(); resetOrder(); };
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function render() {
+      const card = cards[order[index]];
+      cardEl.textContent = flipped ? card.back : card.front;
+      cardEl.className = flipped ? "card back" : "card front";
+      countEl.textContent = (index + 1) + " / " + order.length + " · " + card.group;
+      document.getElementById("prev").disabled = index === 0;
+      document.getElementById("next").disabled = index === order.length - 1;
+      statsEl.textContent = "Đã nhớ " + known.size + " / " + cards.length + " thẻ";
+    }
+
+    cardEl.onclick = () => { flipped = !flipped; render(); };
+    document.getElementById("prev").onclick = () => { if (index > 0) { index -= 1; flipped = false; render(); } };
+    document.getElementById("next").onclick = () => { if (index < order.length - 1) { index += 1; flipped = false; render(); } };
+    document.getElementById("shuffle").onclick = () => {
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      index = 0;
+      flipped = false;
+      render();
+    };
+    document.getElementById("know").onclick = () => {
+      known.add(order[index]);
+      if (index < order.length - 1) index += 1;
+      flipped = false;
+      render();
+    };
+    document.getElementById("again").onclick = () => {
+      known.delete(order[index]);
+      if (index < order.length - 1) index += 1;
+      flipped = false;
+      render();
+    };
+
+    renderFilters();
+    resetOrder();
+  </script>
+</body>
+</html>
